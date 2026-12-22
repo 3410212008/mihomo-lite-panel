@@ -1,0 +1,14 @@
+# local user data / test output
+data/
+dist/
+*.log
+*.tmp
+*.bak
+*.pid
+.DS_Store
+Thumbs.db
+
+# local test artefacts
+tests/output/
+tests/.tmp/
+tests/last-run.txt

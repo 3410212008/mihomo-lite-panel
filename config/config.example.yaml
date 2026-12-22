@@ -1,0 +1,40 @@
+# Mihomo Lite Panel example profile.
+# All values here are placeholders (RFC 5737 documentation address).
+# Replace the example proxy with your own node(s) or subscription-generated config.
+# mihomo documentation: https://wiki.metacubex.one/
+
+mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: warning
+ipv6: false
+find-process-mode: strict
+
+# The panel talks to this controller. Keep it on localhost unless you know what you are doing.
+external-controller: 127.0.0.1:9099
+secret: ""
+
+proxies:
+  - name: "example-socks"
+    type: socks5
+    server: 192.0.2.10
+    port: 1080
+    udp: false
+    # username: "example-user"
+    # password: "example-pass"
+
+proxy-groups:
+  - name: "PROXY"
+    type: select
+    proxies:
+      - example-socks
+      - DIRECT
+
+rules:
+  - DOMAIN-SUFFIX,local,DIRECT
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  # Mihomo Lite Panel injects its PROCESS-NAME block right before MATCH in its working copy.
+  - MATCH,PROXY

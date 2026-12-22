@@ -1,0 +1,103 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="设置 · 轻羽代理控制台" Width="660" Height="690" ResizeMode="NoResize"
+ WindowStyle="None" WindowStartupLocation="CenterScreen" Background="#0E1524" Foreground="#F2F6FF"
+ FontFamily="Microsoft YaHei UI" FontSize="13" UseLayoutRounding="True">
+ <WindowChrome.WindowChrome>
+  <WindowChrome CaptionHeight="0" ResizeBorderThickness="4" GlassFrameThickness="0" CornerRadius="8"/>
+ </WindowChrome.WindowChrome>
+ <Window.Resources>
+  <Style TargetType="TextBox">
+   <Setter Property="Background" Value="#0B1322"/>
+   <Setter Property="Foreground" Value="#F2F6FF"/>
+   <Setter Property="BorderBrush" Value="#3C506E"/>
+   <Setter Property="Padding" Value="8,6"/>
+   <Setter Property="CaretBrush" Value="White"/>
+   <Setter Property="VerticalContentAlignment" Value="Center"/>
+  </Style>
+  <Style TargetType="PasswordBox">
+   <Setter Property="Background" Value="#0B1322"/>
+   <Setter Property="Foreground" Value="#F2F6FF"/>
+   <Setter Property="BorderBrush" Value="#3C506E"/>
+   <Setter Property="Padding" Value="8,6"/>
+   <Setter Property="CaretBrush" Value="White"/>
+   <Setter Property="VerticalContentAlignment" Value="Center"/>
+  </Style>
+  <Style TargetType="Button">
+   <Setter Property="Foreground" Value="#D9E7FB"/>
+   <Setter Property="Background" Value="#22344F"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Padding" Value="12,7"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Button">
+      <Border CornerRadius="8" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+       <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True"><Setter Property="Opacity" Value=".8"/></Trigger>
+       <Trigger Property="IsPressed" Value="True"><Setter Property="Opacity" Value=".55"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style TargetType="CheckBox">
+   <Setter Property="Foreground" Value="#C7D8F0"/>
+  </Style>
+ </Window.Resources>
+ <Grid Margin="28,18,28,22">
+  <Grid.RowDefinitions>
+   <RowDefinition Height="44"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+  </Grid.RowDefinitions>
+  <Grid x:Name="TitleBar" Background="Transparent">
+   <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+    <Path Width="22" Height="22" Fill="#A7EDFF" Stretch="Uniform" Data="M12,1 Q13,11 23,12 Q13,13 12,23 Q11,13 1,12 Q11,11 12,1 M21,0 L22,3 25,4 22,5 21,8 20,5 17,4 20,3 Z"/>
+    <TextBlock Text="轻羽代理控制台" FontWeight="Bold" FontSize="16" Margin="8,0,0,0" VerticalAlignment="Center"/>
+   </StackPanel>
+   <Button x:Name="CloseBtn" HorizontalAlignment="Right" VerticalAlignment="Center" Width="36" Padding="0,4" Content="✕" ToolTip="关闭"/>
+  </Grid>
+  <TextBlock Grid.Row="1" Text="首次设置：选择 mihomo 核心与基础配置文件。面板不会修改你的原始配置文件。" Foreground="#9EB0CB" TextWrapping="Wrap" Margin="0,8,0,10"/>
+  <StackPanel Grid.Row="2">
+   <TextBlock Text="mihomo 核心程序（mihomo.exe / verge-mihomo.exe）" Foreground="#B9CCE8"/>
+   <Grid Margin="0,4,0,10">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <TextBox x:Name="CorePath" Height="34"/>
+    <Button Grid.Column="1" x:Name="BrowseCore" Content="浏览…" Margin="8,0,0,0"/>
+   </Grid>
+   <TextBlock Text="基础配置文件（包含 proxies / proxy-groups / rules 的 YAML）" Foreground="#B9CCE8"/>
+   <Grid Margin="0,4,0,10">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <TextBox x:Name="ProfilePath" Height="34"/>
+    <Button Grid.Column="1" x:Name="BrowseProfile" Content="浏览…" Margin="8,0,0,0"/>
+   </Grid>
+   <UniformGrid Columns="2" Margin="0,0,0,10">
+    <StackPanel Margin="0,0,8,0">
+     <TextBlock Text="控制器地址（external-controller）" Foreground="#B9CCE8"/>
+     <TextBox x:Name="Controller" Height="34" Margin="0,4,0,0"/>
+    </StackPanel>
+    <StackPanel Margin="8,0,0,0">
+     <TextBlock Text="控制器 Secret（没有可留空）" Foreground="#B9CCE8"/>
+     <PasswordBox x:Name="SecretBox" Height="34" Margin="0,4,0,0"/>
+    </StackPanel>
+   </UniformGrid>
+   <UniformGrid Columns="2" Margin="0,0,0,10">
+    <StackPanel Margin="0,0,8,0">
+     <TextBlock Text="本地代理端口（mixed-port）" Foreground="#B9CCE8"/>
+     <TextBox x:Name="MixedPort" Height="34" Margin="0,4,0,0"/>
+    </StackPanel>
+    <StackPanel Margin="8,0,0,0">
+     <TextBlock Text="代理组或节点名（应用走代理时的目标）" Foreground="#B9CCE8"/>
+     <TextBox x:Name="ProxyGroup" Height="34" Margin="0,4,0,0"/>
+    </StackPanel>
+   </UniformGrid>
+   <CheckBox x:Name="ManageProxy" Content="由面板托管 Windows 系统代理（推荐；面板开启/关闭时会切换系统代理）" Margin="0,4,0,0"/>
+   <TextBlock Foreground="#8FA3C2" FontSize="12" TextWrapping="Wrap" Margin="0,10,0,0" Text="提示：mihomo 需要开启 external-controller（示例见 config\config.example.yaml）。面板会在数据目录生成 config.active.yaml，在原配置的 rules 里注入按进程分流规则；原文件保持不变。"/>
+  </StackPanel>
+  <TextBlock Grid.Row="3" x:Name="Message" Foreground="#F2A1B9" TextWrapping="Wrap" Margin="0,10,0,6" MinHeight="18"/>
+  <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right">
+   <Button x:Name="Cancel" Content="取消" Width="88" Margin="0,0,10,0"/>
+   <Button x:Name="Save" Content="保存并继续" Background="#8ADCFF" Foreground="#102039" FontWeight="Bold" Padding="18,8"/>
+  </StackPanel>
+ </Grid>
+</Window>
