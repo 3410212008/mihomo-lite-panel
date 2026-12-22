@@ -107,5 +107,58 @@ function New-Cover([string]$Path, [string]$Kind) {
 
 New-Cover (Join-Path $outDir 'cover-night.png') 'night'
 New-Cover (Join-Path $outDir 'cover-stars.png') 'stars'
+
+function New-AppIcon([string]$Path) {
+    $S = 256
+    $bmp = New-Object System.Drawing.Bitmap($S, $S)
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+    $g.Clear([System.Drawing.Color]::Transparent)
+    $rect = New-Object System.Drawing.Rectangle(0, 0, $S, $S)
+    $bg = New-Object System.Drawing.Drawing2D.LinearGradientBrush($rect, [System.Drawing.Color]::FromArgb(255, 18, 44, 88), [System.Drawing.Color]::FromArgb(255, 9, 18, 36), 60)
+    $gp = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $r = 54
+    $gp.AddArc(0, 0, $r * 2, $r * 2, 180, 90)
+    $gp.AddArc($S - $r * 2, 0, $r * 2, $r * 2, 270, 90)
+    $gp.AddArc($S - $r * 2, $S - $r * 2, $r * 2, $r * 2, 0, 90)
+    $gp.AddArc(0, $S - $r * 2, $r * 2, $r * 2, 90, 90)
+    $gp.CloseFigure()
+    $g.FillPath($bg, $gp)
+    $ring = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(140, 140, 225, 255), 5)
+    $g.DrawPath($ring, $gp)
+    $ring.Dispose(); $bg.Dispose(); $gp.Dispose()
+    $star = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $c = $S / 2.0
+    $outer = 88.0; $inner = 20.0
+    for ($i = 0; $i -lt 8; $i++) {
+        $ang = [Math]::PI / 4.0 * $i - [Math]::PI / 2.0
+        $rad = if ($i % 2 -eq 0) { $outer } else { $inner }
+        $x = $c + [Math]::Cos($ang) * $rad; $y = $c + [Math]::Sin($ang) * $rad
+        if ($i -eq 0) { $star.AddLine([float]$x, [float]$y, [float]$x, [float]$y) } else { $star.AddLine([float]$x, [float]$y, [float]$x, [float]$y) }
+    }
+    $star.CloseFigure()
+    $sb = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 167, 237, 255))
+    $g.FillPath($sb, $star)
+    $sb.Dispose(); $star.Dispose()
+    $g.Dispose()
+
+    $fs = [IO.File]::Create($Path)
+    try {
+        $hIcon = $bmp.GetHicon()
+        try {
+            $icon = [System.Drawing.Icon]::FromHandle($hIcon)
+            $icon.Save($fs)
+            $icon.Dispose()
+        } finally {
+            if (!('IconCleanup' -as [type])) {
+                Add-Type -Namespace IconCleanup -Name User32 -MemberDefinition '[DllImport("user32.dll")] public static extern bool DestroyIcon(IntPtr h);'
+            }
+            [IconCleanup.User32]::DestroyIcon($hIcon) | Out-Null
+        }
+    } finally { $fs.Dispose(); $bmp.Dispose() }
+}
+
+New-AppIcon (Join-Path $outDir 'app.ico')
 Write-Output ('generated: ' + (Join-Path $outDir 'cover-night.png'))
 Write-Output ('generated: ' + (Join-Path $outDir 'cover-stars.png'))
+Write-Output ('generated: ' + (Join-Path $outDir 'app.ico'))

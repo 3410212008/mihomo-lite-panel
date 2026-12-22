@@ -2,7 +2,7 @@
 
 [English](README_EN.md) | 简体中文
 
-> 一个轻量、可换肤的 Windows 图形面板：为 [mihomo](https://github.com/MetaCubeX/mihomo) 提供**按应用分流**、总开关、状态查看与出口测试。
+> 一个轻量、可换肤的 Windows 图形面板：为 [mihomo](https://github.com/MetaCubeX/mihomo) 提供**按应用分流**、总开关、系统托盘、网络诊断与智能应用选择器。
 > 第三方项目声明：本项目是独立的第三方 mihomo 图形控制面板，**不提供任何代理节点、订阅或代理服务**，与 mihomo / MetaCubeX 官方没有隶属或背书关系。
 
 ![主界面](docs/screenshots/panel.png)
@@ -12,44 +12,35 @@
 ## 特性
 
 - **总开关**：一键「开启代理」/「全部直连」，切换 mihomo 的 `rule` / `direct` 模式，并可（可选）托管 Windows 系统代理。
-- **按应用分流**：右侧列表逐个开关（滑动开关），勾选 = 走你的代理组，取消 = 直连；支持添加 / 删除进程（带 `.exe` 名称校验）。未列出的进程按你的基础配置规则处理。
+- **按应用分流**：右侧列表逐个开关（滑动开关），勾选 = 走你的代理组，取消 = 直连；未列出的进程按你的基础配置规则处理。
+- **智能应用选择器**：添加应用时可自动扫描**正在运行的进程**、**桌面 / 开始菜单快捷方式**、注册表 **App Paths** 以及 **Microsoft Store 应用**；自动提取图标与显示名，支持按名称 / 进程名搜索、「仅运行中」筛选、一键刷新、多选批量添加、隐藏已添加项；仍保留手动输入与浏览 `.exe`。
+- **系统托盘 & 窗口唤回**：点右上角关闭按钮收进系统托盘（左键恢复，右键菜单含打开控制台 / 开启代理 / 全部直连 / 退出控制台，菜单勾选与悬停提示反映真实状态）；再次运行程序会唤回已有窗口（最小化 / 隐藏 / 托盘均可恢复），不会出现「已在运行却找不到窗口」。退出控制台不影响当前代理状态。
+- **无黑框启动器**：`MihomoLitePanel.exe`（C# WinExe，`CreateNoWindow` 启动 PowerShell），双击不再弹命令行窗口；源码与编译脚本在仓库内，使用本项目自己的图标。
+- **增强出口测试**：经本地代理查询公网出口 IP、国家/地区/城市、运营商与 ASN（IPWHOIS，备用 ipify），3 次 HTTPS 请求取延迟中位数，并用约 2 MB 的 Cloudflare 下载样本估算速度（Mbps 与 MB/s）；后台异步执行、不阻塞界面、可取消 / 重新测试，部分接口失败时保留其余结果。**说明：测速会在代理线路上消耗约 2 MB 流量，结果为参考值。**
 - **不改原配置**：面板只读你的基础 YAML，在数据目录生成 `core\config.active.yaml`（原配置 + 自动生成的 `PROCESS-NAME` 规则块）交给核心加载。
-- **热重载 + 事务回滚**：修改规则后通过 external-controller 热重载，无需重启核心；任何一步失败（HTTP 500、认证失败、控制器离线等）都会回滚文件、系统代理与核心模式。
-- **状态查看与出口测试**：显示核心版本、运行模式、系统代理、代理组当前选择；一键经本地代理访问 `api.ipify.org` 查看出口 IP。
-- **个性化界面**：深色冰蓝主题 + 左侧封面；内置两张**原创**渐变星空图（由 `tools/generate-art.ps1` 程序生成），支持选择本地 JPG / PNG / BMP 并自动记住。
-- **首次配置向导**：选择核心程序、基础配置、控制器地址/Secret、本地代理端口、代理组名；之后可随时在「设置」里修改。
-- **单实例保护**、状态文件校验、原子写入、UTF-8 / 中文路径 / 含空格路径支持。
-- **轻量**：纯 Windows PowerShell 5.1 + WPF（系统自带 .NET），无额外依赖、不捆绑核心、不需要管理员权限。
+- **热重载 + 事务回滚**：修改规则后通过 external-controller 热重载，无需重启核心；任何一步失败（HTTP 400/500、认证失败、控制器离线等）都会回滚文件、系统代理与核心模式。
+- **界面**：WPF，深色冰蓝主题、左侧封面与状态、右侧应用列表；支持窗口缩放 / 自适应布局 / 滚动；内置两张**原创**星空封面（`tools/generate-art.ps1` 生成），可选本地 JPG / PNG / BMP 并记住选择，图片加载失败回退默认封面。
+- **首次配置向导**：选择核心程序、基础配置、控制器地址/Secret、本地代理端口、代理组名、是否托管系统代理；之后可随时在「设置」里修改。
+- **稳定性**：单实例 Mutex、状态校验、原子写入、损坏 JSON 保留不覆盖、重复规则标记与非法进程名检查、中文与含空格路径支持。
 
 ## 系统要求
 
 | 项目 | 要求 |
 |---|---|
 | 系统 | Windows 10 / 11（x64） |
-| 运行时 | Windows PowerShell 5.1（系统自带）与 WPF（.NET Framework 4.8） |
+| 运行时 | Windows PowerShell 5.1 + WPF + .NET Framework 4.8（系统自带） |
 | 核心 | 自行下载 [mihomo](https://github.com/MetaCubeX/mihomo/releases)（v1.18+，需支持 `PROCESS-NAME` 规则与 `external-controller`） |
-| 权限 | 普通用户即可（系统代理写入 `HKCU`）；核心/配置文件由用户自行选择 |
-| 网络 | 面板本身不联网；仅访问你配置的本机控制器，以及「测试出口」时访问 `api.ipify.org` |
+| 权限 | 普通用户即可（系统代理写入 `HKCU`） |
 
 ## 快速开始
 
 1. 获取本项目（下载 Release 压缩包，或 `git clone`）。
 2. 从 [mihomo Releases](https://github.com/MetaCubeX/mihomo/releases) 下载 Windows 版并解压得到 `mihomo.exe`。
-3. 准备一份可用的 YAML 配置：可以从 [`config/config.example.yaml`](config/config.example.yaml) 起步（里面的节点是占位地址 `192.0.2.10`，必须换成你自己的）。
+3. 准备一份可用的 YAML 配置：可以从 [`config/config.example.yaml`](config/config.example.yaml) 起步（节点 `192.0.2.10` 是占位地址，必须换成你自己的）。
    配置中需要：`mixed-port`、`external-controller: 127.0.0.1:9099`、`find-process-mode: strict`、`proxies`、`proxy-groups`（例如名为 `PROXY` 的组）以及以 `- MATCH,PROXY` 结尾的 `rules`。
-4. 双击 **`Start.bat`**（或执行 `powershell -NoProfile -ExecutionPolicy Bypass -File src\MihomoLitePanel.ps1`）。
-5. 首次启动弹出设置向导，填写：
-   - **mihomo 核心程序**：`mihomo.exe` 的完整路径
-   - **基础配置文件**：你的 YAML 路径
-   - **控制器地址**：默认 `127.0.0.1:9099`（即配置里的 `external-controller`）
-   - **控制器 Secret**：配置里的 `secret`，没有就留空
-   - **本地代理端口**：与配置里的 `mixed-port` 一致
-   - **代理组或节点名**：勾选「走代理」时规则指向的目标（例如 `PROXY`）
-   - **是否托管 Windows 系统代理**：默认勾选；取消勾选时面板只切核心模式，不动系统代理
-6. 保存后点击左侧 **「开启代理」**。面板会用你的核心启动 mihomo（若控制器未在运行），生成工作配置并热重载，然后把系统代理指到 `127.0.0.1:<mixed-port>`。
-
-> 面板启动核心的命令是：`mihomo.exe -f <数据目录>\core\config.active.yaml -d <数据目录>\core`。
-> 如果你已经有别的客户端（如 Clash Verge）在跑核心并占用同一端口，请在面板里填好对应的控制器/端口（或停掉原来的核心后再用面板启动）。
+4. 双击 **`MihomoLitePanel.exe`**（推荐，无黑框；也可用 `Start.bat` 或 `powershell -NoProfile -ExecutionPolicy Bypass -File src\MihomoLitePanel.ps1`）。
+5. 首次启动弹出设置向导，填写核心 / 基础配置 / 控制器地址 / Secret / 本地端口 / 代理组 / 是否托管系统代理。
+6. 点击左侧 **「开启代理」**。若控制器离线，面板会用你的核心执行 `mihomo.exe -f <数据目录>\core\config.active.yaml -d <数据目录>\core`，随后热重载并把系统代理指到 `127.0.0.1:<mixed-port>`。
 
 ## 首次配置字段说明
 
@@ -57,31 +48,40 @@
 |---|---|
 | `corePath` | mihomo 可执行文件路径（`mihomo.exe` / `verge-mihomo.exe` 等） |
 | `profilePath` | 基础配置文件（只读）；面板不会修改它 |
-| `controller` | external-controller 地址，如 `127.0.0.1:9099`（默认只建议本机） |
+| `controller` | external-controller 地址，如 `127.0.0.1:9099`（建议只监听本机） |
 | `secret` | 控制器的 Bearer Secret，可留空 |
 | `mixedPort` | 本地 `mixed-port`，用于系统代理地址与出口测试 |
 | `proxyGroup` | 「走代理」应用的目标：配置里存在的代理组名或节点名（也接受 `GLOBAL` / `DIRECT` 等内置名） |
 | `manageSystemProxy` | 是否由面板读写 Windows 系统代理（HKCU Internet Settings） |
 
-## 自定义背景
+## 自定义背景与图标
 
-- 点击封面左上角 **「换图」**：可选「夜空」（默认）、「星辰」，或 **「从电脑选择图片…」**（JPG / PNG / BMP）。
-- 选择会保存到数据目录的 `theme.json`，下次启动自动恢复；自定义图片只记录路径，不复制原图——请不要移动或删除原图。
+- 点封面左上角 **「换图」**：可选「夜空」（默认）、「星辰」，或 **「从电脑选择图片…」**（JPG / PNG / BMP）。选择保存到数据目录 `theme.json`，下次启动恢复；自定义图片只记录路径，请不要移动原图。
+- 应用列表自动提取每个程序的图标（来自快捷方式 / 快捷方式目标 exe）。
+- 仓库自带 `assets/app.ico`（由 `tools/generate-art.ps1` 生成的原创图标，供启动器与托盘使用）；想换自己的图标：替换 `assets/app.ico` 后运行 `tools/build-launcher.ps1` 重新编译启动器即可。
+
+## 系统托盘操作
+
+- 点击窗口右上角 **关闭（×）**：窗口隐藏到系统托盘，代理保持运行。
+- **左键点击托盘图标**：恢复 / 聚焦主窗口（含最小化、隐藏状态）。
+- **右键托盘图标**：打开控制台 · 开启代理 · 全部直连 · 退出控制台；菜单勾选与悬停提示反映实际状态。托盘操作失败时自动恢复窗口并提示原因。
+- **再次双击 `MihomoLitePanel.exe`**：不会启动第二套面板，而是唤回已隐藏 / 最小化的窗口。
+- 需要真正退出：右键托盘 → **退出控制台**（不会改变当前代理状态）。
 
 ## 工作原理
 
 数据目录（默认 `%APPDATA%\MihomoLitePanel`，可用环境变量 `MIHOMO_LITE_PANEL_HOME` 或启动参数 `-DataDir <路径>` 覆盖）：
 
 ```
-settings.json          用户设置（核心/配置路径、控制器、端口、代理组、是否托管系统代理）
-state.json             总开关 + 应用列表（name / exes / proxy）
-theme.json             封面偏好（preset / custom path）
+settings.json            用户设置（核心/配置路径、控制器、端口、代理组、是否托管系统代理）
+state.json               总开关 + 应用列表（name / exes / proxy）
+theme.json               封面偏好（preset / custom path）
 core/config.active.yaml  面板生成的工作配置（基础配置 + APP-PROXY 规则块）
-core/core.pid          面板启动的核心 PID
+core/core.pid            面板启动的核心 PID
 logs/core.out.log(.err)  核心日志
 ```
 
-每次勾选 / 取消 / 总开关时，`Apply-State` 依次执行：
+每次勾选 / 取消 / 总开关 / 添加 / 删除时，`Apply-State` 依次执行：
 
 1. 校验设置与状态；读取基础配置文本，把下面的规则块注入到 `rules:` 中第一条 `MATCH` 之前，写入 `core/config.active.yaml`：
 
@@ -96,14 +96,15 @@ logs/core.out.log(.err)  核心日志
    ```
 
    基础配置里如果已存在 `APP-PROXY` 标记会直接报错停止（避免重复注入）。
-2. 若核心离线且要开启代理：用你的 `mihomo.exe` 以 `-f <工作配置> -d <数据目录>\core` 启动并等待 `external-controller` 就绪。
+2. 若核心离线且要开启代理：用你的 `mihomo.exe` 启动并等待 `external-controller` 就绪。
 3. `PUT /configs?force=true` 热重载，再 `PATCH /configs` 切到 `rule`（开启）或 `direct`（全部直连），并读回校验。
 4. 若启用「托管系统代理」：写 `HKCU\…\Internet Settings` 的 `ProxyEnable/ProxyServer`（`127.0.0.1:<mixedPort>`），关闭时恢复之前记住的 `previousServer` 并关掉 `ProxyEnable`。
 5. 最后原子写入 `state.json`。
 
-任何一步抛错都会进入回滚：恢复已改写的文件、恢复系统代理、结束本次启动的核心、并把核心重载 / 模式恢复到操作前状态。
+任何一步抛错都会回滚：恢复已改写文件、恢复系统代理、结束本次启动的核心、把核心重载 / 模式恢复到操作前状态。控制器请求使用本机 HTTP（`Authorization: Bearer <secret>`，若设置），**不走系统/环境代理**。
 
-控制器请求使用本机 HTTP，`Authorization: Bearer <secret>`（若设置），**不会走系统/环境代理**。面板不修改你的 `profilePath` 原始文件。
+- **应用选择器** 与 **出口测试** 在后台 PowerShell runspace 中运行（`src\panel-apps.ps1`、`src\panel-test-exit.ps1`），结果通过同步哈希表回传，界面不会卡顿；出口测试可随时取消。
+- **单实例** 由命名 Mutex（`Local\MihomoLitePanel`）保证；第二次启动通过窗口属性找到已注册的 WPF 窗口并唤回。
 
 ## 按进程分流的适用范围（重要）
 
@@ -118,59 +119,75 @@ logs/core.out.log(.err)  核心日志
 ## 已知限制
 
 - 仅支持 Windows + Windows PowerShell 5.1（WPF）；暂无 Linux/macOS 版本。
-- 不提供系统托盘、开机自启、流量统计、规则可视化编辑（欢迎 PR）。
-- 只管理由面板启动的核心；如果你用其他客户端托管核心且其控制器限制了配置路径（`SAFE_PATHS`），热重载可能被拒绝。
-- 「开启代理」在 `manageSystemProxy=true` 时会写入系统代理；若检测到已有其他系统代理占用，会报错而不是覆盖。
-- 面板不内置节点/订阅，也不负责更新 mihomo。
+- 界面为简体中文；托盘 / 窗口回复逻辑依赖 WPF + WinForms NotifyIcon。
+- 应用选择器基于运行中进程、快捷方式、App Paths、Store 包扫描，极少数绿色软件 / 服务类程序可能扫不到，可用手动输入 exe 名。
+- 出口测试需要本机代理可用并能访问 `ipwho.is`、`api.ipify.org`、`speed.cloudflare.com`；部分结果失败时只显示可用项。
+- 只管理由面板启动的核心；若其他客户端（如 Clash Verge）托管核心且限制了配置路径（`SAFE_PATHS`），热重载可能被拒绝。
+- 没有流量统计、开机自启、规则可视化编辑（欢迎 PR）。
 - 仅面向单用户本机使用；不要将控制器端口暴露到公网。
 
 ## 常见问题
 
+**Q：点了关闭窗口，程序去哪了？** 它在系统托盘里；右键托盘图标可退出控制台。
+
+**Q：托盘点击「开启代理 / 全部直连」失败？** 会自动把主窗口恢复并弹出错误原因（例如其他程序占用了系统代理）。
+
 **Q：提示「控制器认证失败（HTTP 401）」？** 检查 `secret` 是否与配置里的 `secret` 一致。
 
-**Q：提示「核心进程仍在运行，但控制器没有响应」？** 核心进程还在但控制器连不上（端口不一致 / 核心卡住）。查看 `%APPDATA%\MihomoLitePanel\logs\core.out.log.err`，或手动结束该进程后重试。
+**Q：提示「核心进程仍在运行，但控制器没有响应」？** 查看 `%APPDATA%\MihomoLitePanel\logs\core.out.log.err`，或手动结束该进程后重试。
 
-**Q：打开代理后某软件还是不走代理？** 先看它是否读取系统代理；不读的话参考上面的「适用范围」。
+**Q：出口测试的流量消耗？** 每次完整测试约下载 2 MB（有 3 次 1 字节延迟请求和少量 JSON 查询），只会经过你配置的本地代理；取消会立即停止。
 
-**Q：为什么面板不直接改我的 YAML？** 为了安全：原文件保持只读，所有注入只发生在数据目录的工作副本里；想恢复原状，删掉数据目录里的 `core\` 即可。
-
-**Q：怎么恢复原来的系统代理？** 点击「全部直连」或取消设置里的托管选项，面板会恢复启用前记住的代理地址（若有）。
+**Q：为什么面板不直接改我的 YAML？** 安全性：原文件保持只读，所有注入只发生在数据目录的工作副本里。删掉数据目录里的 `core\` 即可重置。
 
 ## 目录结构
 
 ```
 mihomo-lite-panel/
+├── MihomoLitePanel.exe           无控制台启动器（C# WinExe，tools/build-launcher.ps1 编译，含原创图标）
+├── Start.bat                     备用启动脚本
 ├── src/
-│   ├── MihomoLitePanel.ps1       入口（WPF 界面 + CLI：-ApplyOnly / -DumpStatus / -DataDir）
+│   ├── MihomoLitePanel.ps1       入口（WPF 界面、托盘、窗口唤回、应用选择器、出口测试、CLI）
 │   ├── MihomoLitePanel.Core.ps1  核心逻辑（设置/状态/规则注入/控制器/事务/系统代理）
+│   ├── panel-apps.ps1            后台：本机应用扫描（进程/快捷方式/App Paths/Store 包）
+│   ├── panel-test-exit.ps1       后台：出口 geo/ISP 查询与延迟/速度测试
 │   ├── panel.xaml                主界面
-│   └── wizard.xaml               设置向导
-├── assets/
-│   ├── cover-night.png           原创封面：夜空（tools/generate-art.ps1 生成）
-│   └── cover-stars.png           原创封面：星辰
+│   └── wizard.xaml               首次配置 / 设置向导
+├── launcher/MihomoLitePanelLauncher.cs
+├── assets/  cover-night.png · cover-stars.png · app.ico
 ├── config/config.example.yaml    虚构占位示例配置
-├── docs/
-│   ├── screenshots/panel.png     脱敏演示截图
-│   └── TESTING.md                测试说明与结果
-├── tests/
-│   ├── run-tests.ps1             自包含测试套件（模拟控制器，不碰真实系统代理）
-│   └── mock-controller.ps1       假 external-controller
-├── tools/generate-art.ps1        封面生成脚本
-├── Start.bat                     双击启动
-├── README.md / README_EN.md
-├── CHANGELOG.md / SECURITY.md / LICENSE (MIT)
+├── docs/    screenshots/panel.png · TESTING.md
+├── tests/   run-tests.ps1 · mock-controller.ps1
+├── tools/   generate-art.ps1（封面与图标）· build-launcher.ps1（启动器编译）
+├── README.md / README_EN.md / CHANGELOG.md / SECURITY.md / LICENSE (MIT)
+```
+
+## 开发
+
+```powershell
+# 生成原创封面与图标
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\generate-art.ps1
+# 编译无控制台启动器（.NET Framework 4.x csc）
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\build-launcher.ps1
+# 运行自包含测试（模拟控制器，不触碰真实系统代理）
+powershell -NoProfile -STA -ExecutionPolicy Bypass -File tests\run-tests.ps1
 ```
 
 ## 隐私与安全
 
-- 不收集遥测；除本机控制器外只会在「测试出口」时请求 `api.ipify.org`。
-- 数据目录含你的控制器 Secret 与状态；`data/` 已在 `.gitignore` 中，请勿把 `%APPDATA%\MihomoLitePanel` 或含真实节点/订阅的 YAML 上传或分享。
-- 控制器默认应只监听 `127.0.0.1`。面板请求控制器时忽略系统代理，避免回环。
+- 无遥测。除你配置的本机控制器外，只会在点击「测试出口」时访问以下第三方服务：
+  - `https://ipwho.is/?lang=zh-CN` — 查询出口 IP 的国家/地区/城市、运营商与 ASN；
+  - `https://api.ipify.org` — 仅当 ipwho.is 失败时作为出口 IP 备用查询；
+  - `https://speed.cloudflare.com/__down?bytes=...` — 延迟（1 字节 × 4 请求）与下载速度（约 2 MB 一次）测试。
+  以上请求均经你设置的本地代理（`127.0.0.1:<mixed-port>`）发出；每次完整测速约消耗 2 MB 流量，结果仅供参考。不想产生流量就不要点「测试出口」。
+- 应用选择器只在本机读取进程、快捷方式、注册表 App Paths 与已安装的 Store 包列表，**不上传任何数据**；不会读取命令行参数。
+- 数据目录含控制器 Secret 与状态；`data/` 已在 `.gitignore` 中，请勿上传 `%APPDATA%\MihomoLitePanel` 或含真实节点/订阅的 YAML。
+- 控制器默认应只监听 `127.0.0.1`；面板请求控制器时忽略系统代理，避免回环。
 - 漏洞报告方式见 [SECURITY.md](SECURITY.md)。
 
 ## 许可证与致谢
 
-- 本项目代码与原创封面素材采用 [MIT License](LICENSE)。
+- 本项目代码与原创封面 / 图标素材采用 [MIT License](LICENSE)。
 - **不捆绑** mihomo 二进制；请从 [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) 官方获取，并遵守其自身许可证。
 - 感谢 mihomo / MetaCubeX 与所有贡献者；本项目与 mihomo 官方无隶属或背书关系。
 - 示例配置中的 `192.0.2.10` 为 RFC 5737 文档保留地址，仅作占位。

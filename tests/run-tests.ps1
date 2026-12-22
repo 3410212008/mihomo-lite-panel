@@ -282,19 +282,42 @@ try {
     }
 
     Test-Case '10. Single-instance mutex' {
-        $hArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $main, '-TestHoldMutexMs', '6000', '-DataDir', (Join-Path $testRoot '互斥')) | ForEach-Object { Quote-Arg $_ }
+        $hArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $main, '-TestHoldMutexMs', '15000', '-DataDir', (Join-Path $testRoot '互斥')) | ForEach-Object { Quote-Arg $_ }
         $holder = Start-Process powershell.exe -ArgumentList ($hArgs -join ' ') -PassThru -WindowStyle Hidden
         try {
-            Start-Sleep -Milliseconds 1800
-            $r = Invoke-Panel @('-DumpStatus', '-DataDir', $d1)
+            Start-Sleep -Milliseconds 3200
+            $r = Invoke-Panel @('-ApplyOnly', '-DataDir', $d1)
             Assert-True ($r.code -ne 0) ("second instance should fail: " + $r.out)
-            Assert-Match $r.out '已在运行' 'missing single-instance message'
+            Assert-Match $r.out '正在使用配置' 'missing single-instance message'
         } finally {
             try { if (!$holder.HasExited) { $holder.WaitForExit(4000) | Out-Null } } catch {}
             if (!$holder.HasExited) { try { $holder.Kill() } catch {} }
         }
     }
 
+    Test-Case '12. UI wiring, launcher & worker scripts' {
+        $mainText = [IO.File]::ReadAllText($main)
+        $xamlText = [IO.File]::ReadAllText((Join-Path $root 'src\panel.xaml'))
+        $names = @{}
+        foreach ($m in [regex]::Matches($xamlText, 'x:Name="(\w+)"')) { $names[$m.Groups[1].Value] = $true }
+        $used = [regex]::Matches($mainText, '\$ui\.(\w+)') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
+        $missing = @($used | Where-Object { -not $names.ContainsKey($_) })
+        Assert-True ($missing.Count -eq 0) ('missing x:Name in panel.xaml: ' + ($missing -join ', '))
+        foreach ($f in 'panel-apps.ps1','panel-test-exit.ps1','wizard.xaml','MihomoLitePanel.Core.ps1') { Assert-True (Test-Path -LiteralPath (Join-Path $root ('src\' + $f))) ('missing src\' + $f) }
+        $exe = Join-Path $root 'MihomoLitePanel.exe'
+        Assert-True (Test-Path -LiteralPath $exe) 'launcher exe missing'
+        $b=[IO.File]::ReadAllBytes($exe); $pe=[BitConverter]::ToInt32($b,0x3C); $sub=[BitConverter]::ToUInt16($b,$pe+0x5C)
+        Assert-True ($sub -eq 2) ("launcher should be Windows GUI subsystem, got " + $sub)
+        Assert-True (Test-Path -LiteralPath (Join-Path $root 'launcher\MihomoLitePanelLauncher.cs')) 'launcher source missing'
+        Assert-True (Test-Path -LiteralPath (Join-Path $root 'assets\app.ico')) 'app icon missing'
+        $picker = [IO.File]::ReadAllText((Join-Path $root 'src\panel-apps.ps1'))
+        Assert-Match $picker 'Get-Process' 'picker should scan running processes'
+        Assert-Match $picker 'App Paths' 'picker should scan App Paths'
+        Assert-Match $picker 'Get-AppxPackage' 'picker should scan store apps'
+        $tester = [IO.File]::ReadAllText((Join-Path $root 'src\panel-test-exit.ps1'))
+        Assert-Match $tester 'ipwho\.is' 'exit test should query ipwho.is'
+        Assert-Match $tester 'speed\.cloudflare\.com' 'exit test should use cloudflare speed endpoint'
+    }
     Test-Case '11. Example config & original artwork sanity' {
         $ex = [IO.File]::ReadAllText($example)
         Assert-True ($ex -notmatch 'APP-PROXY') 'example config must not contain panel markers'
